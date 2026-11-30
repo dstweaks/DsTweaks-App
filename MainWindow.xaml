@@ -1,0 +1,720 @@
+<Window x:Class="DsTweaksNative.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:controls="clr-namespace:DsTweaksNative.Controls"
+        mc:Ignorable="d"
+        Title="DS Tweaks"
+        Width="1180" Height="780"
+        MinWidth="980" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontFamily="{StaticResource UiFont}"
+        Icon="pack://application:,,,/assets/icon.png"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.ClearTypeHint="Enabled">
+
+    <Window.Resources>
+        <DataTemplate x:Key="TweakRowTemplate">
+            <Border Style="{StaticResource TweakRowBorder}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding RestartHint}" Foreground="{StaticResource AmberBrush}"
+                                       FontSize="9" FontWeight="SemiBold" Margin="7,1,0,0" VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding RestartHint}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Description}" Foreground="{StaticResource MutedBrush}"
+                                   FontSize="10.5" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Style="{StaticResource StatusPillBorder}">
+                            <TextBlock Style="{StaticResource StatusPillText}" Text="{Binding StatusText}" />
+                        </Border>
+
+                        <Button Command="{Binding DataContext.ToggleTweakCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource ToggleSwitchButton}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsActionOnly}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+
+                        <Button Content="Run" Command="{Binding DataContext.RunActionCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource SmallButton}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsActionOnly}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="64" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Icon rail -->
+        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}"
+                BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
+            <Grid Margin="0,14,0,10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Image Source="pack://application:,,,/assets/icon.png" Width="28" Height="28"
+                       HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
+
+                <ListBox x:Name="NavList" Grid.Row="1" Margin="0,16,0,0" Width="52"
+                         HorizontalAlignment="Center"
+                         Style="{StaticResource NavListStyle}"
+                         ItemContainerStyle="{StaticResource NavItemStyle}"
+                         SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
+                    <ListBoxItem ToolTip="Home">
+                        <TextBlock Style="{StaticResource NavIconText}" Text="&#xE80F;" />
+                    </ListBoxItem>
+                    <ListBoxItem ToolTip="System">
+                        <TextBlock Style="{StaticResource NavIconText}" Text="&#xE7F8;" />
+                    </ListBoxItem>
+                    <ListBoxItem ToolTip="Gaming">
+                        <TextBlock Style="{StaticResource NavIconText}" Text="&#xE7FC;" />
+                    </ListBoxItem>
+                    <ListBoxItem ToolTip="Network">
+                        <TextBlock Style="{StaticResource NavIconText}" Text="&#xE774;" />
+                    </ListBoxItem>
+                    <ListBoxItem ToolTip="Game Optimizer">
+                        <TextBlock Style="{StaticResource NavIconText}" Text="&#xE945;" />
+                    </ListBoxItem>
+                    <ListBoxItem ToolTip="Utilities">
+                        <TextBlock Style="{StaticResource NavIconText}" Text="&#xE74C;" />
+                    </ListBoxItem>
+                    <ListBoxItem ToolTip="Settings">
+                        <TextBlock Style="{StaticResource NavIconText}" Text="&#xE713;" />
+                    </ListBoxItem>
+                </ListBox>
+
+                <TextBlock Grid.Row="3" Text="1.0" FontSize="8" Foreground="{StaticResource FaintBrush}"
+                           HorizontalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Main -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="26,22,26,10">
+                <StackPanel>
+                    <TextBlock Text="{Binding PageTitle}" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="{Binding PageSubtitle}" Style="{StaticResource PageSubtitle}" />
+                </StackPanel>
+            </Grid>
+
+            <ScrollViewer x:Name="MainScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled" Padding="26,0,26,20">
+                <TabControl SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}"
+                            Style="{StaticResource HiddenHeaderTabControl}">
+
+                    <!-- Home -->
+                    <TabItem>
+                        <StackPanel>
+                            <Border Style="{StaticResource CardBorder}" Background="{DynamicResource AccentDimBrush}"
+                                    BorderBrush="{DynamicResource AccentSoftBrush}" Margin="0,4,0,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center" Margin="0,0,18,0">
+                                        <TextBlock Text="One-click optimization" FontSize="15" FontWeight="SemiBold" />
+                                        <TextBlock Text="Enable every available tweak in one pass. Every original value is backed up first."
+                                                   FontSize="10.5" Foreground="{StaticResource MutedBrush}"
+                                                   TextWrapping="Wrap" Margin="0,3,0,0" />
+                                        <TextBlock Text="Restart is required for the tweaks to apply."
+                                                   FontSize="9.5" Foreground="{StaticResource AmberBrush}"
+                                                   Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="{Binding OptimizeNowText}"
+                                            Style="{StaticResource PrimaryButton}" Command="{Binding OptimizeNowCommand}"
+                                            VerticalAlignment="Center" MinWidth="134" />
+                                </Grid>
+                            </Border>
+
+                            <UniformGrid Columns="3" Margin="0,0,0,0">
+                                <Border Style="{StaticResource CardBorder}" Margin="0,0,8,0" MinHeight="170">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <Border Width="34" Height="34" CornerRadius="17" Background="{DynamicResource AccentDimBrush}"
+                                                HorizontalAlignment="Center">
+                                            <TextBlock Text="&#xE7FC;" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                                       Foreground="{DynamicResource AccentSoftBrush}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock Text="Quick Start" FontSize="15" FontWeight="SemiBold"
+                                                   HorizontalAlignment="Center" Margin="0,9,0,0" />
+                                        <TextBlock Text="New here? Review the tweaks before changing anything."
+                                                   FontSize="10.5" Foreground="{StaticResource MutedBrush}"
+                                                   TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                        <Button Content="Open tweaks" Style="{StaticResource PrimaryButton}"
+                                                Command="{Binding OpenTweaksCommand}" HorizontalAlignment="Center"
+                                                Margin="0,12,0,0" />
+                                        <WrapPanel HorizontalAlignment="Center" Margin="0,6,0,0">
+                                            <Button Content="Restore point" Style="{StaticResource SmallButton}"
+                                                    Command="{Binding QuickRestorePointCommand}" Margin="0,0,6,0" />
+                                            <Button Content="Revert all" Style="{StaticResource SmallButton}"
+                                                    Command="{Binding QuickRevertCommand}" />
+                                        </WrapPanel>
+                                        <TextBlock Text="{Binding ActiveTweaksText}" FontSize="9.5"
+                                                   Foreground="{StaticResource FaintBrush}" HorizontalAlignment="Center"
+                                                   Margin="0,8,0,0" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource CardBorder}" Margin="0,0,8,0" MinHeight="170">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <Border Width="34" Height="34" CornerRadius="17" Background="{DynamicResource AccentDimBrush}"
+                                                HorizontalAlignment="Center">
+                                            <TextBlock Text="&#xE716;" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                                       Foreground="{DynamicResource AccentSoftBrush}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock Text="Community" FontSize="15" FontWeight="SemiBold"
+                                                   HorizontalAlignment="Center" Margin="0,9,0,0" />
+                                        <TextBlock Text="Stay up to date and get support."
+                                                   FontSize="10.5" Foreground="{StaticResource MutedBrush}"
+                                                   TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                        <WrapPanel HorizontalAlignment="Center" Margin="0,14,0,0">
+                                            <Button Content="Discord" Style="{StaticResource SmallButton}"
+                                                    Command="{Binding OpenLinkCommand}" CommandParameter="https://discord.gg/dstweaks"
+                                                    Margin="0,0,6,6" />
+                                            <Button Content="Store" Style="{StaticResource SmallButton}"
+                                                    Command="{Binding OpenLinkCommand}" CommandParameter="https://ds-tweaks.mysellauth.com"
+                                                    Margin="0,0,6,6" />
+                                            <Button Content="TikTok" Style="{StaticResource SmallButton}"
+                                                    Command="{Binding OpenLinkCommand}" CommandParameter="https://www.tiktok.com/@ds_tweaks"
+                                                    Margin="0,0,0,6" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource CardBorder}" MinHeight="170">
+                                    <StackPanel>
+                                        <Border Width="34" Height="34" CornerRadius="17" Background="{DynamicResource AccentDimBrush}"
+                                                HorizontalAlignment="Center">
+                                            <TextBlock Text="&#xE7F8;" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                                       Foreground="{DynamicResource AccentSoftBrush}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock Text="Your PC" FontSize="15" FontWeight="SemiBold"
+                                                   HorizontalAlignment="Center" Margin="0,9,0,0" />
+                                        <Grid Margin="0,10,0,0">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <DockPanel Grid.Row="0" Margin="0,2,0,0">
+                                                <TextBlock Text="CPU" FontSize="9.5" Foreground="{StaticResource FaintBrush}" />
+                                                <TextBlock Text="{Binding CpuName}" FontSize="10" HorizontalAlignment="Right"
+                                                           TextTrimming="CharacterEllipsis" ToolTip="{Binding CpuName}" />
+                                            </DockPanel>
+                                            <DockPanel Grid.Row="1" Margin="0,4,0,0">
+                                                <TextBlock Text="GPU" FontSize="9.5" Foreground="{StaticResource FaintBrush}" />
+                                                <TextBlock Text="{Binding GpuName}" FontSize="10" HorizontalAlignment="Right"
+                                                           TextTrimming="CharacterEllipsis" ToolTip="{Binding GpuName}" />
+                                            </DockPanel>
+                                            <DockPanel Grid.Row="2" Margin="0,4,0,0">
+                                                <TextBlock Text="RAM" FontSize="9.5" Foreground="{StaticResource FaintBrush}" />
+                                                <TextBlock Text="{Binding RamTotalText}" FontSize="10" HorizontalAlignment="Right" />
+                                            </DockPanel>
+                                            <DockPanel Grid.Row="3" Margin="0,4,0,0">
+                                                <TextBlock Text="OS" FontSize="9.5" Foreground="{StaticResource FaintBrush}" />
+                                                <TextBlock Text="{Binding OsName}" FontSize="10" HorizontalAlignment="Right"
+                                                           TextTrimming="CharacterEllipsis" ToolTip="{Binding OsName}" />
+                                            </DockPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+
+                            <TextBlock Text="PC Stats and Health" Style="{StaticResource SectionLabel}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Style="{StaticResource StatCardBorder}" Margin="0,0,8,0" MinHeight="178">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding CpuHeader}" FontSize="24" FontWeight="SemiBold" />
+                                        <controls:Sparkline Values="{Binding CpuHistory}" Stroke="{DynamicResource AccentBrush}"
+                                                            Height="108" Margin="0,10,0,0" />
+                                        <TextBlock Text="Live processor load" FontSize="9.5" Foreground="{StaticResource FaintBrush}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="1" Style="{StaticResource StatCardBorder}" MinHeight="178">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding RamHeader}" FontSize="24" FontWeight="SemiBold" />
+                                        <controls:Sparkline Values="{Binding RamHistory}" Stroke="{DynamicResource AccentBrush}"
+                                                            Height="108" Margin="0,10,0,0" />
+                                        <TextBlock Text="Live memory load" FontSize="9.5" Foreground="{StaticResource FaintBrush}" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Border Style="{StaticResource CardBorder}" Margin="0,10,0,0">
+                                <Grid>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Ping Status" FontSize="15" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding PingText}" FontSize="22" FontWeight="SemiBold"
+                                                   Foreground="{Binding PingBrush}" Margin="12,0,0,0" />
+                                    </StackPanel>
+                                    <TextBlock Text="1.1.1.1" FontSize="10" Foreground="{StaticResource FaintBrush}"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </TabItem>
+
+                    <!-- System -->
+                    <TabItem>
+                        <StackPanel>
+                            <UniformGrid Columns="3" Margin="0,4,0,0">
+                                <Border Style="{StaticResource StatCardBorder}" Margin="0,0,8,0" MinHeight="78">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <TextBlock Text="CPU" FontSize="10" Foreground="{StaticResource FaintBrush}" />
+                                            <TextBlock Text="{Binding CpuText}" FontSize="18" FontWeight="SemiBold"
+                                                       HorizontalAlignment="Right" />
+                                        </DockPanel>
+                                        <controls:Sparkline Values="{Binding CpuHistory}" Stroke="{DynamicResource AccentBrush}"
+                                                            Height="28" Margin="0,7,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource StatCardBorder}" Margin="0,0,8,0" MinHeight="78">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <TextBlock Text="RAM" FontSize="10" Foreground="{StaticResource FaintBrush}" />
+                                            <TextBlock Text="{Binding RamText}" FontSize="18" FontWeight="SemiBold"
+                                                       HorizontalAlignment="Right" />
+                                        </DockPanel>
+                                        <controls:Sparkline Values="{Binding RamHistory}" Stroke="{DynamicResource AccentBrush}"
+                                                            Height="28" Margin="0,7,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource StatCardBorder}" MinHeight="78">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <TextBlock Text="PING" FontSize="10" Foreground="{StaticResource FaintBrush}" />
+                                            <TextBlock Text="{Binding PingText}" FontSize="18" FontWeight="SemiBold"
+                                                       Foreground="{Binding PingBrush}" HorizontalAlignment="Right" />
+                                        </DockPanel>
+                                        <TextBlock Text="Cloudflare 1.1.1.1" FontSize="9" Foreground="{StaticResource FaintBrush}"
+                                                   Margin="0,10,0,0" />
+                                        <TextBlock Text="Live network latency" FontSize="9" Foreground="{StaticResource FaintBrush}"
+                                                   Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+
+                            <TextBlock Text="Performance &amp; Privacy" Style="{StaticResource SectionLabel}" />
+                            <ItemsControl ItemsSource="{Binding SystemTweaks}" ItemTemplate="{StaticResource TweakRowTemplate}" />
+
+                            <Border Style="{StaticResource TweakRowBorder}" Margin="0,6,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                        <TextBlock Text="Menu Open Delay" FontSize="12.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="How long Windows waits before opening menus. Lower feels snappier."
+                                                   FontSize="10.5" Foreground="{StaticResource MutedBrush}"
+                                                   TextWrapping="Wrap" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Slider Width="140" Minimum="0" Maximum="400"
+                                                Value="{Binding MenuDelayValue, Mode=TwoWay}"
+                                                Style="{StaticResource SlimSlider}" />
+                                        <TextBlock Text="{Binding MenuDelayText}" Width="56" TextAlignment="Right"
+                                                   FontSize="10.5" Foreground="{StaticResource MutedBrush}" />
+                                        <Button Content="Apply" Style="{StaticResource SmallButton}"
+                                                Command="{Binding ApplyMenuDelayCommand}" Margin="8,0,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </TabItem>
+
+                    <!-- Gaming -->
+                    <TabItem>
+                        <StackPanel>
+                            <Border Style="{StaticResource CardBorder}" Margin="0,4,0,0" Padding="12,10">
+                                <DockPanel>
+                                    <TextBlock Text="Game Mode, GPU scheduling and raw input." FontSize="11"
+                                               Foreground="{StaticResource MutedBrush}" />
+                                    <TextBlock Text="Restart required" FontSize="9" FontWeight="SemiBold"
+                                               Foreground="{StaticResource AmberBrush}" HorizontalAlignment="Right" />
+                                </DockPanel>
+                            </Border>
+                            <TextBlock Text="Game Optimization" Style="{StaticResource SectionLabel}" />
+                            <ItemsControl ItemsSource="{Binding GamingTweaks}" ItemTemplate="{StaticResource TweakRowTemplate}" />
+                        </StackPanel>
+                    </TabItem>
+
+                    <!-- Network -->
+                    <TabItem>
+                        <StackPanel>
+                            <UniformGrid Columns="2" Margin="0,4,0,0">
+                                <Border Style="{StaticResource StatCardBorder}" Margin="0,0,8,0" MinHeight="72">
+                                    <StackPanel>
+                                        <TextBlock Text="Latency" FontSize="10" Foreground="{StaticResource FaintBrush}" />
+                                        <TextBlock Text="{Binding PingText}" FontSize="18" FontWeight="SemiBold"
+                                                   Foreground="{Binding PingBrush}" Margin="0,4,0,0" />
+                                        <TextBlock Text="1.1.1.1" FontSize="9" Foreground="{StaticResource FaintBrush}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource StatCardBorder}" MinHeight="72">
+                                    <StackPanel>
+                                        <TextBlock Text="Throttling" FontSize="10" Foreground="{StaticResource FaintBrush}" />
+                                        <TextBlock Text="Windows multimedia throttling" FontSize="11" Margin="0,6,0,0" />
+                                        <TextBlock Text="Toggle it below to disable." FontSize="9"
+                                                   Foreground="{StaticResource FaintBrush}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+                            <TextBlock Text="Network Tweaks" Style="{StaticResource SectionLabel}" />
+                            <ItemsControl ItemsSource="{Binding NetworkTweaks}" ItemTemplate="{StaticResource TweakRowTemplate}" />
+                        </StackPanel>
+                    </TabItem>
+
+                    <!-- Game Optimizer -->
+                    <TabItem>
+                        <StackPanel>
+                            <Border Style="{StaticResource CardBorder}" Margin="0,4,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,16,0">
+                                        <TextBlock Text="Running games and apps" FontSize="13" FontWeight="SemiBold" />
+                                        <TextBlock Text="Select the process you want to prioritize. Launch the game first, then refresh."
+                                                   FontSize="10.5" Foreground="{StaticResource MutedBrush}"
+                                                   TextWrapping="Wrap" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="Refresh" Style="{StaticResource SmallButton}"
+                                            Command="{Binding RefreshGameProcessesCommand}" VerticalAlignment="Top" />
+                                </Grid>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorder}" Margin="0,8,0,0" Padding="8">
+                                <ListBox ItemsSource="{Binding GameProcesses}"
+                                         SelectedItem="{Binding SelectedGameProcess, Mode=TwoWay}"
+                                         Background="Transparent" BorderThickness="0" Height="170"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Title}" FontSize="10"
+                                                           Foreground="{StaticResource MutedBrush}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="Padding" Value="8,6" />
+                                            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                            <Setter Property="Cursor" Value="Hand" />
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ListBoxItem">
+                                                        <Border x:Name="Row" Background="Transparent" CornerRadius="6"
+                                                                Padding="{TemplateBinding Padding}">
+                                                            <ContentPresenter />
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="Row" Property="Background" Value="#15121B" />
+                                                            </Trigger>
+                                                            <Trigger Property="IsSelected" Value="True">
+                                                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource AccentDimBrush}" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                </ListBox>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorder}" Margin="0,8,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding SelectedGameName}" FontSize="16" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding SelectedGamePath}" FontSize="9.5"
+                                               Foreground="{StaticResource FaintBrush}" TextTrimming="CharacterEllipsis"
+                                               Margin="0,2,0,0" />
+
+                                    <Border Style="{StaticResource TweakRowBorder}" Margin="0,12,0,0">
+                                        <Grid>
+                                            <StackPanel>
+                                                <TextBlock Text="High CPU priority" FontSize="12.5" FontWeight="SemiBold" />
+                                                <TextBlock Text="Applies to the running process and future launches."
+                                                           FontSize="10.5" Foreground="{StaticResource MutedBrush}"
+                                                           TextWrapping="Wrap" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                            <CheckBox Style="{StaticResource SettingsToggleCheckBox}"
+                                                      HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                      IsChecked="{Binding GameCpuHigh, Mode=TwoWay}" />
+                                        </Grid>
+                                    </Border>
+
+                                    <Border Style="{StaticResource TweakRowBorder}" Margin="0,6,0,0">
+                                        <Grid>
+                                            <StackPanel>
+                                                <TextBlock Text="High GPU preference" FontSize="12.5" FontWeight="SemiBold" />
+                                                <TextBlock Text="Windows applies this graphics preference the next time the game launches."
+                                                           FontSize="10.5" Foreground="{StaticResource MutedBrush}"
+                                                           TextWrapping="Wrap" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                            <CheckBox Style="{StaticResource SettingsToggleCheckBox}"
+                                                      HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                      IsChecked="{Binding GameGpuHigh, Mode=TwoWay}" />
+                                        </Grid>
+                                    </Border>
+
+                                    <WrapPanel Margin="0,12,0,0">
+                                        <Button Content="Apply game profile" Style="{StaticResource PrimaryButton}"
+                                                Command="{Binding ApplyGameOptimizerCommand}" />
+                                    </WrapPanel>
+                                    <TextBlock Text="{Binding GameProfileStatus}" FontSize="10"
+                                               Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorder}" Margin="0,8,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="How it works" FontSize="13" FontWeight="SemiBold" />
+                                    <TextBlock Text="CPU priority is applied immediately to the running process and saved for future launches. GPU preference is a Windows graphics setting, so it takes effect the next time the game starts."
+                                               FontSize="10.5" Foreground="{StaticResource MutedBrush}"
+                                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                                    <TextBlock Text="Every change is backed up and can be restored from Utilities → Revert all."
+                                               FontSize="10.5" Foreground="{StaticResource MutedBrush}"
+                                               TextWrapping="Wrap" Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </TabItem>
+
+                    <!-- Utilities -->
+                    <TabItem>
+                        <StackPanel>
+                            <TextBlock Text="Maintenance" Style="{StaticResource SectionLabel}" />
+                            <ItemsControl ItemsSource="{Binding UtilityTweaks}" ItemTemplate="{StaticResource TweakRowTemplate}" />
+
+                            <TextBlock Text="Rollback" Style="{StaticResource SectionLabel}" />
+                            <Border Style="{StaticResource TweakRowBorder}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Restore previous settings" FontSize="12.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding BackupText}" FontSize="10.5"
+                                                   Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="Open data folder" Style="{StaticResource SmallButton}"
+                                                Command="{Binding OpenDataFolderCommand}" />
+                                        <Button Content="Revert all" Style="{StaticResource GhostButton}"
+                                                Command="{Binding RevertAllCommand}" Margin="8,0,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </TabItem>
+
+                    <!-- Settings -->
+                    <TabItem>
+                        <StackPanel>
+                            <TextBlock Text="Appearance" Style="{StaticResource SectionLabel}" />
+                            <Border Style="{StaticResource TweakRowBorder}">
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="Accent color" FontSize="12.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="A subtle accent used by toggles, sliders and highlights."
+                                                   FontSize="10.5" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <ItemsControl ItemsSource="{Binding Accents}" HorizontalAlignment="Right"
+                                                  VerticalAlignment="Center">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Width="26" Height="26" Margin="0,0,8,0" ToolTip="{Binding Name}"
+                                                        Command="{Binding DataContext.SetAccentCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border Background="{Binding Brush}" CornerRadius="13">
+                                                                <Border.Style>
+                                                                    <Style TargetType="Border">
+                                                                        <Setter Property="BorderBrush" Value="#3A3A43" />
+                                                                        <Setter Property="BorderThickness" Value="1" />
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                                <Setter Property="BorderBrush" Value="#FFFFFF" />
+                                                                                <Setter Property="BorderThickness" Value="2" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Border.Style>
+                                                            </Border>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Grid>
+                            </Border>
+
+                            <TextBlock Text="Startup" Style="{StaticResource SectionLabel}" />
+                            <Border Style="{StaticResource TweakRowBorder}">
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="Start with Windows" FontSize="12.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="Launch DS Tweaks automatically when you sign in."
+                                                   FontSize="10.5" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <CheckBox Style="{StaticResource SettingsToggleCheckBox}" HorizontalAlignment="Right"
+                                              VerticalAlignment="Center" IsChecked="{Binding RunAtStartup, Mode=TwoWay}" />
+                                </Grid>
+                            </Border>
+
+                            <TextBlock Text="Updates" Style="{StaticResource SectionLabel}" />
+                            <Border Style="{StaticResource TweakRowBorder}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                        <TextBlock Text="Latest version" FontSize="12.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding UpdateStatus}" FontSize="10.5"
+                                                   Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="Check" Style="{StaticResource SmallButton}"
+                                                Command="{Binding CheckUpdatesCommand}" />
+                                        <Button Content="Download" Style="{StaticResource SmallButton}"
+                                                Command="{Binding OpenReleaseCommand}" Margin="8,0,0,0"
+                                                Visibility="{Binding UpdateAvailable, Converter={StaticResource BoolToVis}}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <TextBlock Text="Links" Style="{StaticResource SectionLabel}" />
+                            <Border Style="{StaticResource TweakRowBorder}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Discord" Style="{StaticResource SmallButton}"
+                                            Command="{Binding OpenLinkCommand}" CommandParameter="https://discord.gg/dstweaks" />
+                                    <Button Content="Store" Style="{StaticResource SmallButton}" Margin="8,0,0,0"
+                                            Command="{Binding OpenLinkCommand}" CommandParameter="https://ds-tweaks.mysellauth.com" />
+                                    <Button Content="TikTok" Style="{StaticResource SmallButton}" Margin="8,0,0,0"
+                                            Command="{Binding OpenLinkCommand}" CommandParameter="https://www.tiktok.com/@ds_tweaks" />
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="About" Style="{StaticResource SectionLabel}" />
+                            <Border Style="{StaticResource TweakRowBorder}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Image Source="pack://application:,,,/assets/logo.png" Width="76" Height="76"
+                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                    <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+                                        <TextBlock Text="DS Tweaks" FontSize="15" FontWeight="SemiBold" />
+                                        <TextBlock Text="Version 1.0.0" FontSize="10.5" Foreground="{StaticResource MutedBrush}"
+                                                   Margin="0,2,0,0" />
+                                        <TextBlock Text="Free and open source. No key, no login, no telemetry."
+                                                   FontSize="10.5" Foreground="{StaticResource MutedBrush}"
+                                                   TextWrapping="Wrap" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Content="Open data folder" Style="{StaticResource SmallButton}"
+                                            Command="{Binding OpenDataFolderCommand}" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </TabItem>
+                </TabControl>
+            </ScrollViewer>
+
+            <Border Grid.Row="2" Background="#0B0B0D" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0"
+                    Padding="26,7">
+                <DockPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="6" Height="6" Fill="{Binding FooterBrush}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding FooterStatus}" FontSize="10" Foreground="{StaticResource MutedBrush}"
+                                   Margin="7,0,0,0" />
+                    </StackPanel>
+                    <TextBlock Text="v1.0.0  ·  local only" FontSize="9"
+                               Foreground="{StaticResource FaintBrush}" HorizontalAlignment="Right" />
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

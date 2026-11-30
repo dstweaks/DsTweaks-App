@@ -1,0 +1,14 @@
+bin/
+obj/
+publish/
+dist/
+*.user
+*.suo
+*.pdb
+preview*.png
+app-preview*.png
+app-window.png
+hazel-*.png
+hazel-*.ps1
+unhandled.txt
+installer/DSTweaks.exe
