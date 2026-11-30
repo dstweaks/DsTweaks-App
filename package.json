@@ -1,6 +1,6 @@
-﻿{
+{
   "name": "ds-tweaks",
-  "version": "1.2.21",
+  "version": "1.0.0",
   "private": true,
   "description": "DS Tweaks - lightweight Windows tweaker",
   "author": "DS Tweaks",
@@ -14,4 +14,3 @@
     "typescript": "^5.7.2"
   }
 }
-
