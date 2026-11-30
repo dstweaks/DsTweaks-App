@@ -1,0 +1,35 @@
+{
+  "applicationId": "com.dstweaks.app",
+  "version": "1.2.21",
+  "defaultMode": "window",
+  "documentRoot": "/www/",
+  "url": "/",
+  "enableServer": true,
+  "enableNativeAPI": true,
+  "nativeAllowList": [
+    "app.*",
+    "os.*",
+    "filesystem.*",
+    "window.*",
+    "debug.*"
+  ],
+  "modes": {
+    "window": {
+      "title": "DS Tweaks",
+      "width": 1180,
+      "height": 820,
+      "minWidth": 900,
+      "minHeight": 640,
+      "icon": "/www/img/icon.png",
+      "enableInspector": false
+    }
+  },
+  "cli": {
+    "binaryName": "DS-Tweaks",
+    "resourcesPath": "/www/",
+    "extensionsPath": "/extensions/",
+    "clientLibrary": "/www/neutralino.js",
+    "binaryVersion": "6.11.0",
+    "clientVersion": "6.11.0"
+  }
+}

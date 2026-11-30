@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DS Tweaks</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="brand-icon" src="/img/icon.png" alt="DS Tweaks">
+        <div class="brand-text">
+          <div class="brand-title">DS TWEAKS</div>
+          <div class="brand-sub">PURPLE EDITION</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-tab="tweaks">
+          <span class="nav-ico">&#9889;</span><span>Tweaks</span>
+        </button>
+        <button class="nav-item" data-tab="live">
+          <span class="nav-ico">&#9654;</span><span>Live Mode</span>
+        </button>
+        <button class="nav-item" data-tab="startup">
+          <span class="nav-ico">&#9211;</span><span>Startup Apps</span>
+        </button>
+        <button class="nav-item" data-tab="fortnite">
+          <span class="nav-ico">&#9678;</span><span>Fortnite</span>
+        </button>
+        <button class="nav-item" data-tab="about">
+          <span class="nav-ico">&#9432;</span><span>About</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="system-card">
+        <div class="eyebrow">YOUR PC</div>
+        <div class="sys-row"><span>CPU</span><strong id="sys-cpu">Detecting...</strong></div>
+        <div class="sys-row"><span>GPU</span><strong id="sys-gpu">Detecting...</strong></div>
+        <div class="sys-row"><span>RAM</span><strong id="sys-ram">...</strong></div>
+        <div class="sys-row"><span>OS</span><strong id="sys-os">...</strong></div>
+      </div>
+
+      <div class="sidebar-links">
+        <button class="link-btn" id="open-discord"><span class="dot"></span>Discord</button>
+        <button class="link-btn" id="open-store"><span class="dot"></span>Store</button>
+      </div>
+      <div class="sidebar-foot">no key &middot; no license &middot; no telemetry</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-text">
+          <div class="eyebrow" id="page-eyebrow">OPTIMIZE</div>
+          <h1 id="page-title">Tweaks</h1>
+          <p id="page-subtitle">Pick what you want. Apply once. Revert anytime.</p>
+        </div>
+        <div class="topbar-actions" id="topbar-actions">
+          <button class="btn ghost" id="revert-btn">Revert all</button>
+          <button class="btn primary" id="apply-btn">
+            Apply selected <span class="count" id="selected-count">0</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="preset-row" id="preset-row">
+        <span class="preset-label">PRESETS</span>
+        <button class="pill" data-preset="safe">Safe</button>
+        <button class="pill" data-preset="gamer">Gamer</button>
+        <button class="pill" data-preset="weak">Low-end</button>
+        <button class="pill" data-preset="none">Clear</button>
+        <span class="selected-note" id="selected-note">0 selected</span>
+      </div>
+
+      <section class="panel active" id="panel-tweaks">
+        <div id="tweak-list" class="tweak-list"></div>
+      </section>
+
+      <section class="panel" id="panel-live">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">FOCUS</div>
+            <h2>Live Mode</h2>
+            <p>Close background apps and switch to maximum performance while you play. End live mode restores the previous power plan.</p>
+          </div>
+          <div class="section-actions">
+            <button class="btn ghost" id="live-refresh">Refresh apps</button>
+            <button class="btn ghost" id="live-end">End live mode</button>
+            <button class="btn primary" id="live-start">Start live mode</button>
+          </div>
+        </div>
+        <div class="status-line" id="live-status">Live mode: off</div>
+        <div id="live-list" class="row-list"></div>
+      </section>
+
+      <section class="panel" id="panel-startup">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">BOOT</div>
+            <h2>Startup Apps</h2>
+            <p>Checked apps launch with Windows. Uncheck to disable them. The original state is backed up and can be restored.</p>
+          </div>
+          <div class="section-actions">
+            <button class="btn ghost" id="startup-refresh">Refresh list</button>
+            <button class="btn primary" id="startup-save">Save changes</button>
+          </div>
+        </div>
+        <div id="startup-list" class="row-list"></div>
+      </section>
+
+      <section class="panel" id="panel-fortnite">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">GAME</div>
+            <h2>Fortnite Profile</h2>
+            <p>High CPU priority, the strong GPU, Game Mode on and background recording off. Game files are never touched.</p>
+          </div>
+          <div class="section-actions">
+            <button class="btn primary" id="fn-apply">Apply profile</button>
+          </div>
+        </div>
+        <div class="status-line" id="fortnite-status">Looking for Fortnite...</div>
+        <div class="check-list">
+          <label class="check-row">
+            <input type="checkbox" id="fn-priority" checked>
+            <span><strong>High CPU priority</strong><small>Runs FortniteClient-Win64-Shipping.exe with high priority.</small></span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="fn-gpu" checked>
+            <span><strong>Use the strong GPU</strong><small>For laptops with two GPUs, asks Windows to use the high-performance one.</small></span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="fn-gamemode" checked>
+            <span><strong>Game Mode + no background recording</strong><small>Enables Game Mode and disables Game DVR capture.</small></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-about">
+        <div class="about-hero">
+          <img class="about-wordmark" src="/img/wordmark.png" alt="D's tweaks - The only tweaks you'll ever need">
+          <div class="about-copy">
+            <div class="eyebrow">ABOUT</div>
+            <h2>DS Tweaks</h2>
+            <p>A lightweight Windows tweaker built for speed, clarity and easy rollback. No key, no license server, no telemetry.</p>
+            <div class="about-actions">
+              <button class="btn primary" id="open-discord-2">Join Discord</button>
+              <button class="btn ghost" id="open-store-2">Visit Store</button>
+              <button class="btn ghost" id="restore-point">Create restore point</button>
+            </div>
+          </div>
+        </div>
+        <div class="about-grid">
+          <div class="info-card">
+            <div class="eyebrow">SAFE BY DEFAULT</div>
+            <p>Every registry value is snapshotted before it is changed. <strong>Revert all</strong> restores the original values and power plan.</p>
+          </div>
+          <div class="info-card">
+            <div class="eyebrow">WHAT IS NOT REVERSIBLE</div>
+            <p>Temp-file cleanup and DNS cache flushes cannot be undone. A restore point is optional and may be limited by Windows to one per day.</p>
+          </div>
+          <div class="info-card">
+            <div class="eyebrow">LINKS</div>
+            <p>Discord: <span class="mono">discord.gg/dstweaks</span><br>Store: <span class="mono">ds-tweaks.mysellauth.com</span></p>
+          </div>
+          <div class="info-card">
+            <div class="eyebrow">VERSION</div>
+            <p>DS Tweaks <span id="app-version">1.2.21</span><br>Lightweight Neutralino + TypeScript build.</p>
+          </div>
+        </div>
+
+        <div class="update-card">
+          <div>
+            <div class="eyebrow">UPDATES</div>
+            <h3>GitHub Releases</h3>
+            <p id="update-status">Checks the new DsTweaks-App repository for updates.</p>
+          </div>
+          <div class="update-actions">
+            <button class="btn ghost" id="check-updates">Check for updates</button>
+            <button class="btn primary hidden" id="download-update">Download update</button>
+            <button class="btn ghost hidden" id="open-release">Release page</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="activity">
+        <div class="activity-head">
+          <span>ACTIVITY</span>
+          <button id="clear-log">Clear</button>
+        </div>
+        <div id="log" class="log"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <div id="busy" class="busy hidden">
+    <div class="busy-card">
+      <div class="spinner"></div>
+      <div id="busy-text">Applying...</div>
+      <div class="busy-sub">A Windows permission prompt may appear.</div>
+    </div>
+  </div>
+
+  <script src="/neutralino.js"></script>
+  <script src="/js/config.js"></script>
+  <script src="/js/native.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

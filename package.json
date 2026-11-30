@@ -1,0 +1,17 @@
+﻿{
+  "name": "ds-tweaks",
+  "version": "1.2.21",
+  "private": true,
+  "description": "DS Tweaks - lightweight Windows tweaker",
+  "author": "DS Tweaks",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && neu run",
+    "release": "npm run build && neu build --release"
+  },
+  "devDependencies": {
+    "@neutralinojs/neu": "^11.8.0",
+    "typescript": "^5.7.2"
+  }
+}
+
