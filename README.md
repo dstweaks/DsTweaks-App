@@ -1,4 +1,4 @@
-# DS Tweaks (Native)
+# DS Tweaks Free Version (Native)
 
 A free, open-source Windows optimization utility built with **C# / WPF / .NET 10**.
 

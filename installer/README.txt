@@ -1,9 +1,9 @@
-DS TWEAKS 1.0.0
-================
+DS TWEAKS FREE VERSION 1.0.0
+============================
 
 A free, open-source Windows optimization utility.
 
-DS Tweaks runs as administrator so it can apply system changes safely.
+DS Tweaks Free Version runs as administrator so it can apply system changes safely.
 
 WHAT IS INCLUDED
 ----------------
@@ -21,8 +21,8 @@ Your backups and settings are stored in:
 
     %LOCALAPPDATA%\DSTweaks
 
-Uninstalling DS Tweaks does not delete that folder, so you can keep your
-backups. Delete it manually if you want a clean reset.
+Uninstalling DS Tweaks Free Version does not delete that folder, so you can
+keep your backups. Delete it manually if you want a clean reset.
 
 LINKS
 -----
